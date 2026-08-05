@@ -1,0 +1,19 @@
+#
+# this is your module manifest and used by Titanium
+# during compilation, packaging, distribution, etc.
+#
+version: 1.0.0
+apiversion: 2
+architectures: arm64 x86_64
+mac: true
+description: padelCourt
+author: Michael Gangolf
+license: Specify your license
+copyright: Copyright (c) 2026 by Your Company
+
+# these should not be edited
+name: padelCourt
+moduleid: ti.padelCourt
+guid: d46ee95e-51b5-46bd-bbf0-67c8901aab30
+platform: iphone
+minsdk: 13.4.0.GA
