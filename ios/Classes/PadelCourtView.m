@@ -40,6 +40,7 @@ static const NSInteger kPathSamples = 96;
   CGFloat curvature;   // sideways bow of the serve line
   CGFloat arrowSpeed;  // court meters per second
   BOOL landscape;      // rotate the court 90° (length runs horizontally)
+  BOOL arrowDashed;    // draw the serve curve as a dashed line
 
   CGFloat pulse;    // 0..1, restarts every cycle
   CGFloat progress; // 0..1, how much of the curve is drawn
@@ -89,6 +90,7 @@ static const NSInteger kPathSamples = 96;
   curvature = 0.22f;
   arrowSpeed = kDefaultArrowSpeed;
   landscape = NO;
+  arrowDashed = NO;
 
   [self rebuildServePath];
 }
@@ -143,6 +145,15 @@ static const NSInteger kPathSamples = 96;
 - (void)setArrowColor:(UIColor *)color
 {
   curveColor = color;
+  [self setNeedsDisplay];
+}
+
+- (void)setArrowDashed:(BOOL)dashed
+{
+  if (arrowDashed == dashed) {
+    return;
+  }
+  arrowDashed = dashed;
   [self setNeedsDisplay];
 }
 
@@ -282,6 +293,12 @@ static const NSInteger kPathSamples = 96;
   CGContextSetLineCap(ctx, kCGLineCapRound);
   CGContextSetLineJoin(ctx, kCGLineJoinRound);
 
+  if (arrowDashed) {
+    // dash pattern in court meters; the arrow head below stays solid
+    CGFloat dashes[] = { 0.35f, 0.25f };
+    CGContextSetLineDash(ctx, 0, dashes, 2);
+  }
+
   CGContextBeginPath(ctx);
   CGContextMoveToPoint(ctx, pathPoints[0].x, pathPoints[0].y);
   for (NSInteger k = 1; k < i; k++) {
@@ -289,6 +306,10 @@ static const NSInteger kPathSamples = 96;
   }
   CGContextAddLineToPoint(ctx, tip.x, tip.y);
   CGContextStrokePath(ctx);
+
+  if (arrowDashed) {
+    CGContextSetLineDash(ctx, 0, NULL, 0);
+  }
 
   // arrow head riding on the tip of the growing curve
   CGFloat angle = atan2(pathPoints[i].y - pathPoints[i - 1].y, pathPoints[i].x - pathPoints[i - 1].x);

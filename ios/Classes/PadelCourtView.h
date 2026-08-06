@@ -48,4 +48,7 @@
 /** Color of the animated serve curve and its arrow head. */
 - (void)setArrowColor:(UIColor *)color;
 
+/** YES draws the serve curve as a dashed line; the arrow head stays solid. */
+- (void)setArrowDashed:(BOOL)dashed;
+
 @end

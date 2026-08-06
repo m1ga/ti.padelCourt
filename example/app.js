@@ -13,6 +13,7 @@ const court = ti_padelcourt.createPadelCourt({
 	//courtColor: '#2E6B4F', // green court to show off the color options
 	//courtLineColor: '#FFFFFF',
 	//arrowColor: '#FF7A3C',
+	arrowDashed: true, // draw the serve curve as a dashed line
 
 	top: 40,
 	bottom: 40,

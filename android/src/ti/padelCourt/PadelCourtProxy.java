@@ -21,7 +21,8 @@ import android.app.Activity;
  *       landscape: false,      // true rotates the court 90° (length horizontal)
  *       courtColor: '#1B4B73',
  *       courtLineColor: '#E8EFF5',
- *       arrowColor: '#FFD24A'
+ *       arrowColor: '#FFD24A',
+ *       arrowDashed: false     // true draws the serve curve as a dashed line
  *   });
  *   win.add(court);
  *
@@ -40,6 +41,7 @@ public class PadelCourtProxy extends TiViewProxy
 	private static final String PROPERTY_COURT_COLOR = "courtColor";
 	private static final String PROPERTY_COURT_LINE_COLOR = "courtLineColor";
 	private static final String PROPERTY_ARROW_COLOR = "arrowColor";
+	private static final String PROPERTY_ARROW_DASHED = "arrowDashed";
 
 	private class PadelCourtUIView extends TiUIView
 	{
@@ -75,6 +77,9 @@ public class PadelCourtProxy extends TiViewProxy
 			if (d.containsKey(PROPERTY_ARROW_COLOR)) {
 				courtView.setArrowColor(toColor(d.get(PROPERTY_ARROW_COLOR)));
 			}
+			if (d.containsKey(PROPERTY_ARROW_DASHED)) {
+				courtView.setArrowDashed(TiConvert.toBoolean(d.get(PROPERTY_ARROW_DASHED)));
+			}
 			if (d.containsKey(PROPERTY_SERVER) || d.containsKey(PROPERTY_TARGET)) {
 				applyServe();
 			}
@@ -95,6 +100,8 @@ public class PadelCourtProxy extends TiViewProxy
 				courtView.setCourtLineColor(toColor(newValue));
 			} else if (PROPERTY_ARROW_COLOR.equals(key)) {
 				courtView.setArrowColor(toColor(newValue));
+			} else if (PROPERTY_ARROW_DASHED.equals(key)) {
+				courtView.setArrowDashed(TiConvert.toBoolean(newValue));
 			} else if (PROPERTY_SERVER.equals(key) || PROPERTY_TARGET.equals(key)) {
 				applyServe();
 			} else {

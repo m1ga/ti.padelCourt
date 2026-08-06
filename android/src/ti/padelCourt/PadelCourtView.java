@@ -68,6 +68,11 @@ public class PadelCourtView extends View {
     private float curvature = 0.22f;      // sideways bow of the serve line
     private float arrowSpeed = DEFAULT_ARROW_SPEED; // court meters per second
     private boolean landscape = false;    // rotate the court 90° (length runs horizontally)
+    private boolean arrowDashed = false;  // draw the serve curve as a dashed line
+
+    // dash pattern in court meters; the arrow head always stays solid
+    private static final DashPathEffect ARROW_DASH =
+            new DashPathEffect(new float[]{0.35f, 0.25f}, 0f);
 
     private float pulse;                  // 0..1, restarts every cycle
     private float progress;               // 0..1, how much of the curve is drawn
@@ -168,6 +173,13 @@ public class PadelCourtView extends View {
     /** Color of the animated serve curve and its arrow head. */
     public void setArrowColor(int color) {
         curvePaint.setColor(color);
+        invalidate();
+    }
+
+    /** true draws the serve curve as a dashed line; the arrow head stays solid. */
+    public void setArrowDashed(boolean dashed) {
+        if (this.arrowDashed == dashed) return;
+        this.arrowDashed = dashed;
         invalidate();
     }
 
@@ -278,7 +290,9 @@ public class PadelCourtView extends View {
 
         visiblePath.rewind();
         pathMeasure.getSegment(0f, drawn, visiblePath, true);
+        curvePaint.setPathEffect(arrowDashed ? ARROW_DASH : null);
         canvas.drawPath(visiblePath, curvePaint);
+        curvePaint.setPathEffect(null);
 
         // arrow head riding on the tip of the growing curve
         if (pathMeasure.getPosTan(drawn, pos, tan)) {

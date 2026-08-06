@@ -98,6 +98,11 @@
   }
 }
 
+- (void)setArrowDashed_:(id)value
+{
+  [[self courtView] setArrowDashed:[TiUtils boolValue:value def:NO]];
+}
+
 #pragma mark - Helpers
 
 - (CGPoint)pointFromValue:(id)value fallback:(CGPoint)fallback

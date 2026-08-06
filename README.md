@@ -42,6 +42,7 @@ court.curvature = -0.22;
 | `courtColor` | Color | `'#1B4B73'` | Fill color of the court surface. |
 | `courtLineColor` | Color | `'#E8EFF5'` | Color of the court lines. |
 | `arrowColor` | Color | `'#FFD24A'` | Color of the serve curve and arrow head. |
+| `arrowDashed` | Boolean | `false` | `true` draws the serve curve as a dashed line; the arrow head stays solid. |
 
 All properties can be set at creation and changed at runtime.
 
