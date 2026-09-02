@@ -28,7 +28,7 @@ let fromLeft = true;
 setInterval(() => {
 	fromLeft = !fromLeft;
 	if (fromLeft) {
-		court.arrowSpeed = 15;
+		court.arrowSpeed = 6;
 		court.curvature = 0.22;
 		court.setServe(2.5, 18.5, 7.5, 4.5);
 	} else {

@@ -59,6 +59,7 @@ public class PadelCourtView extends View {
     private final Path visiblePath = new Path();
     private final Path arrowPath = new Path();
     private final PathMeasure pathMeasure = new PathMeasure();
+    private float pathLength;             // cached from pathMeasure, updated in buildServePath()
     private final float[] pos = new float[2];
     private final float[] tan = new float[2];
 
@@ -205,6 +206,8 @@ public class PadelCourtView extends View {
         float len = (float) Math.hypot(dx, dy);
         if (len < 0.0001f) {
             servePath.rewind();
+            pathMeasure.setPath(servePath, false);
+            pathLength = 0f;
             return;
         }
         // control point = midpoint pushed along the perpendicular
@@ -217,6 +220,10 @@ public class PadelCourtView extends View {
         servePath.rewind();
         servePath.moveTo(server.x, server.y);
         servePath.quadTo(midX + perpX * bow, midY + perpY * bow, target.x, target.y);
+
+        // measure once here instead of on every frame
+        pathMeasure.setPath(servePath, false);
+        pathLength = pathMeasure.getLength();
     }
 
     @Override
@@ -282,11 +289,9 @@ public class PadelCourtView extends View {
     }
 
     private void drawServeCurve(Canvas canvas) {
-        if (servePath.isEmpty() || progress <= 0f) return;
+        if (pathLength <= 0f || progress <= 0f) return;
 
-        pathMeasure.setPath(servePath, false);
-        float total = pathMeasure.getLength();
-        float drawn = total * progress;
+        float drawn = pathLength * progress;
 
         visiblePath.rewind();
         pathMeasure.getSegment(0f, drawn, visiblePath, true);
@@ -328,7 +333,7 @@ public class PadelCourtView extends View {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        startAnimations();
+        updateAnimationState();
     }
 
     @Override
@@ -340,7 +345,20 @@ public class PadelCourtView extends View {
     @Override
     protected void onVisibilityChanged(View changedView, int visibility) {
         super.onVisibilityChanged(changedView, visibility);
-        if (visibility == VISIBLE) {
+        updateAnimationState();
+    }
+
+    // fires when another window covers this one or the app goes to background;
+    // without this the animators would keep ticking at 60 fps for an invisible view
+    @Override
+    protected void onWindowVisibilityChanged(int visibility) {
+        super.onWindowVisibilityChanged(visibility);
+        updateAnimationState();
+    }
+
+    /** Run the animators only while the view is attached and actually on screen. */
+    private void updateAnimationState() {
+        if (isAttachedToWindow() && isShown() && getWindowVisibility() == VISIBLE) {
             startAnimations();
         } else {
             stopAnimations();
@@ -364,7 +382,6 @@ public class PadelCourtView extends View {
         if (pathAnim == null) {
             // animate past 1.0 and clamp, so the finished curve stays visible for a beat
             pathAnim = ValueAnimator.ofFloat(0f, PATH_OVERSHOOT);
-            pathAnim.setDuration((long) (pathDurationMs() * PATH_OVERSHOOT));
             pathAnim.setInterpolator(new LinearInterpolator());
             pathAnim.setRepeatCount(ValueAnimator.INFINITE);
             pathAnim.setRepeatMode(ValueAnimator.RESTART);
@@ -373,7 +390,11 @@ public class PadelCourtView extends View {
                 postInvalidateOnAnimation();
             });
         }
-        if (!pathAnim.isStarted()) pathAnim.start();
+        if (!pathAnim.isStarted()) {
+            // always recompute: the serve or the speed may have changed while we were stopped
+            pathAnim.setDuration((long) (pathDurationMs() * PATH_OVERSHOOT));
+            pathAnim.start();
+        }
     }
 
     private void stopAnimations() {
@@ -383,11 +404,8 @@ public class PadelCourtView extends View {
 
     /** Duration for one run of the arrow along the current path, at the current speed. */
     private long pathDurationMs() {
-        if (servePath.isEmpty()) return PATH_MS;
-        pathMeasure.setPath(servePath, false);
-        float len = pathMeasure.getLength();
-        if (len <= 0f) return PATH_MS;
-        return Math.max(50L, (long) (len / arrowSpeed * 1000f));
+        if (pathLength <= 0f) return PATH_MS;
+        return Math.max(50L, (long) (pathLength / arrowSpeed * 1000f));
     }
 
     private void restartPathAnimation() {
